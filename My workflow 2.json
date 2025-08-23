@@ -1,0 +1,207 @@
+{
+  "name": "My workflow 2",
+  "nodes": [
+    {
+      "parameters": {
+        "operation": "pdf",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        672,
+        96
+      ],
+      "id": "b5bf94a3-bc9f-4082-884a-7091f5ca9a3c",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {
+        "jsCode": "// --- Final Code to Prepare Prompt for Google Vertex AI Model ---\n\n// Part 1: Get the PDF text from the 'Extract from File' node\nconst extractedItems = $items(\"Extract from File\");\nif (!extractedItems || extractedItems.length === 0 || !extractedItems[0].json) {\n  throw new Error(\"Could not find output from 'Extract from File' node.\");\n}\nconst inputText = extractedItems[0].json.text || \"\";\nif (!inputText) {\n  throw new Error(\"'Extract from File' node returned no text.\");\n}\n\n// Part 2: Create chunks from the PDF text\nconst maxLen = 1800; // The size of each text chunk\nconst chunks = [];\nfor (let i = 0; i < inputText.length; i += maxLen) {\n  chunks.push(inputText.slice(i, i + maxLen));\n}\n\n// Part 3: Get the incoming email text\n// In a real workflow, this comes from your trigger (e.g., Gmail, IMAP).\n// We'll use your previous node's logic to find it.\nconst emailText = $json[\"text\"] || $json[\"bodyPlain\"] || \"What is your return policy?\"; // Using a default for testing\n\n// Part 4: Find the most relevant chunk from the PDF using keyword matching\nconst keywords = emailText.toLowerCase().split(/\\W+/).filter(Boolean);\nlet best = { idx: 0, score: -1 };\n\nchunks.forEach((chunk, index) => {\n  const lowerChunk = chunk.toLowerCase();\n  let score = 0;\n  for (const keyword of keywords) {\n    if (lowerChunk.includes(keyword)) {\n      score++;\n    }\n  }\n  if (score > best.score) {\n    best = { idx: index, score: score };\n  }\n});\n\nconst chosenChunk = chunks[best.idx] || \"No relevant chunk found.\";\n\n// Part 5: Build the final, detailed prompt for the AI model\n// This is the new prompt to paste into your Code3 node\n\nconst finalPrompt = `\nYou are a helpful and friendly customer support assistant. Your task is to answer the customer's email in a conversational way, using ONLY the provided document excerpt for context.\n\nFollow these rules:\n1.  Read the \"DOCUMENT EXCERPT\" to understand our policies.\n2.  Answer the \"CUSTOMER EMAIL\" in a natural, helpful tone. Do not simply copy and paste the policy. Explain it in your own words.\n3.  If the document does NOT contain the information needed to answer the question, you MUST reply with this exact phrase: \"That's a great question. I couldn't find the specific answer in our policy document, so I will escalate this to a human agent who can better assist you.\"\n4.  Start your reply with a friendly greeting and end with a polite closing.\n\n---\nDOCUMENT EXCERPT:\n${chosenChunk}\n---\nCUSTOMER EMAIL:\n${emailText}\n---\n\nBased on these instructions, please write the customer reply now.\n`;\n\n// Part 6: Return the prompt in the simple format the AI Model node needs\nreturn [{\n  json: {\n    prompt: finalPrompt\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1008,
+        224
+      ],
+      "id": "c66dd383-dc19-4f1c-926e-f49dabc57bdd",
+      "name": "Code3"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-1.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-1.5-flash"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "={{ $json.prompt }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        1280,
+        128
+      ],
+      "id": "ad2e26de-e208-4db1-ab3f-de02de36b8ae",
+      "name": "Message a model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "ZJ9YuF38JwyYiA8B",
+          "name": "Google Gemini(PaLM) Api account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "reply",
+        "messageId": "={{ $('Gmail Trigger').item.json.id }}",
+        "message": "={{ $json.content.parts[0].text }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1664,
+        0
+      ],
+      "id": "df1a8311-276a-428b-aa5b-8cb03bae32ae",
+      "name": "Reply to a message",
+      "webhookId": "ce4c1601-3cdb-44a8-966b-ed19cd3dd42a",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "HDepySbVarERLXJ6",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "https://drive.google.com/file/d/1nAHLwKo0WpbkZ719QwRDKOEA6A0yDirS/view?usp=sharing",
+          "mode": "url"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        384,
+        -64
+      ],
+      "id": "ce0e1f63-b321-468b-868b-e562f31b3c5d",
+      "name": "Download file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "hybr0PKRPWeOxdof",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "filters": {}
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        112,
+        -80
+      ],
+      "id": "6d85e8a0-0121-48fd-9422-d7d5d614cc33",
+      "name": "Gmail Trigger",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "HDepySbVarERLXJ6",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "Code3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code3": {
+      "main": [
+        [
+          {
+            "node": "Message a model1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model1": {
+      "main": [
+        [
+          {
+            "node": "Reply to a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "Download file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "5f85333f-f2ae-4fbf-9e68-1175a4d88a95",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "750ba24a134d6b067dad7d9dd31f79e5731b72b3b8ed8fc3d3ff390dcd7bd395"
+  },
+  "id": "RnMnL8TPs0YrF4V7",
+  "tags": []
+}
