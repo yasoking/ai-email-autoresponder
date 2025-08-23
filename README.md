@@ -1,49 +1,95 @@
 <img width="880" height="242" alt="Screenshot 2025-08-24 020603" src="https://github.com/user-attachments/assets/f5c1f811-8c7c-45f2-a354-8f24ef5d16b6" />
-AI-Powered Smart Email Responder
-This n8n workflow project automates customer or user support by providing intelligent, automated responses based on a knowledge base stored in a PDF document. It uses artificial intelligence to understand incoming queries and automatically respond if the answer is available, or alert a human for manual intervention if not.
+<img width="1302" height="486" alt="Screenshot 2025-08-24 024440" src="https://github.com/user-attachments/assets/fc673815-7eda-469e-a3be-37f0085336af" />
 
-Features
-Intelligent Query Handling: The workflow uses an AI model to analyze and understand the content of incoming emails.
 
-PDF-Based Knowledge: It searches for answers to email inquiries within a predefined PDF document (e.g., a policy manual, FAQ, or product guide).
+🤖 AI-Powered Smart Email Responder
 
-Automated Replies: If a relevant answer is found in the PDF, the system automatically drafts and sends a comprehensive reply to the sender.
+An intelligent n8n workflow that automates customer support by analyzing incoming emails, finding answers in a predefined PDF knowledge base (like an FAQ or policy guide), and automatically sending precise responses. If the AI can't find an answer, it seamlessly escalates the issue to a human agent.
 
-Human Fallback: If the AI cannot find an answer in the PDF, the workflow intelligently notifies a designated user or team, allowing for a timely manual response.
 
-Efficiency: Dramatically reduces response time for common inquiries and frees up time for complex issues.
 
-How It Works
-This n8n workflow is designed to streamline your email management process with the following logical flow:
+https://github.com/user-attachments/assets/f5c1f811-8c7c-45f2-a354-8f24ef5d16b6
 
-Trigger: The workflow is activated as soon as a new email is received in your designated inbox.
+✨ Features
+Feature	Description
+📧 Email Trigger	Automatically starts when a new email arrives in a configured inbox (Gmail, IMAP, etc.).
+🧠 AI-Powered Analysis	Uses OpenAI's GPT model to understand the intent and key questions within an incoming email.
+🔍 Semantic PDF Search	Intelligently queries your uploaded PDF document to find the most relevant information.
+⚡ Automated Responses	Drafts and sends a clear, helpful email reply instantly if the answer is found.
+🛎️ Human Escalation	Notifies your team via Slack, Email, or SMS when a query requires manual intervention.
+⏱️ 24/7 Efficiency	Dramatically reduces response times for common inquiries, freeing up your team for complex issues.
+🛠️ How It Works
+The workflow follows a simple but powerful logical sequence:
 
-AI Analysis: The email content is passed to an AI node (such as OpenAI's GPT or similar) to be analyzed and extract the core question.
+Trigger: A new email arrives in the monitored inbox.
 
-Knowledge Base Search: The AI then searches through the pre-uploaded PDF knowledge base to find the most relevant information that answers the user's question.
+Question Extraction: The AI model (OpenAI) analyzes the email and extracts the core question.
 
-Conditional Logic: The workflow checks if a satisfactory answer was found in the PDF.
+Knowledge Query: This question is used to search the content of the provided PDF file.
 
-If Found: The workflow proceeds to automatically generate a clear response based on the found information and sends it back to the original sender.
+Decision:
 
-If Not Found: The workflow sends an internal notification (e.g., via Slack, another email, or a notification service) to a team member, providing the original email's content so they can reply manually.
+✅ Answer Found: The AI drafts a polite and comprehensive reply and sends it to the customer.
 
-Requirements
-To run this workflow, you will need:
+❌ Answer Not Found: The workflow creates a notification ticket and alerts a human agent on the designated channel.
 
-n8n: An n8n instance (self-hosted or cloud).
+🚀 Getting Started
+Prerequisites
+Before you can run this workflow, ensure you have the following:
 
-Mailbox Integration: An email trigger node (e.g., Mail.com, Gmail, IMAP).
+An n8n instance (self-hosted or n8n.cloud)
 
-AI Integration: A node for a Large Language Model (LLM) service, such as the OpenAI node.
+Access to an AI/Language Model service (e.g., OpenAI)
 
-PDF Node: A node capable of reading and parsing PDF files.
+Credentials for an Email Account (Gmail, Outlook, or any IMAP/POP3 service)
 
-Setup
-Create the Workflow: In your n8n canvas, connect the necessary nodes as described in the "How It Works" section.
+Your PDF Knowledge Base (e.g., product-handbook.pdf)
 
-Add Credentials: Configure your email, AI service, and any other required credentials.
+Installation & Setup
+Import the Workflow:
 
-Upload PDF: Upload your knowledge base PDF file to a location accessible by your n8n instance.
+Download the workflow.json file from this repository.
 
-Activate: Once configured, save and activate the workflow to begin automating your email responses.
+In your n8n editor, click the menu icon and select "Import from File". Upload the JSON file.
+
+Configure Credentials:
+
+Email Account: Set up your email credentials in n8n's core credentials. The workflow will use these to fetch emails and send replies.
+
+OpenAI API: Add your OpenAI API key as a new credential.
+
+Customize the Nodes:
+
+PDF Node: Double-click the "Read PDF" node and upload your knowledge base PDF file.
+
+AI Prompt: Review the prompt in the "Extract Question" and "Draft Response" nodes. Tweak them to better match your company's tone of voice.
+
+Fallback Notification: Configure the "Notify Team" node to send alerts to your preferred channel (e.g., Slack, Microsoft Teams, Telegram).
+
+Activate the Workflow: Turn on the workflow toggle. It is now live and will process new emails.
+
+📋 Example
+Incoming Email from Customer:
+
+"Hi, what is your return policy for opened software?"
+
+Automated AI Response:
+
+"Hello [Customer Name],
+
+Thank you for your inquiry. According to our policy guide, we offer a 30-day return policy for unopened software products. Unfortunately, we are unable to process returns for software licenses that have been opened or activated.
+
+Please let me know if you have any other questions!
+
+Best,
+The [Your Company] Team"
+
+🔧 Customization & Best Practices
+Tone and Brand Voice: Modify the prompts in the AI nodes to ensure the automated responses match your company's communication style.
+
+Multiple PDFs: For larger knowledge bases, you can extend the workflow to search through multiple documents or even connect to a vector database for more advanced retrieval.
+
+Priority Escalation: Add logic to analyze the customer's sentiment or question type and route high-priority issues to specific team members.
+
+Testing: Before going fully automated, test the workflow by sending emails from a personal account to see the responses it generates.
+
