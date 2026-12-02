@@ -1,95 +1,146 @@
-<img width="880" height="242" alt="Screenshot 2025-08-24 020603" src="https://github.com/user-attachments/assets/f5c1f811-8c7c-45f2-a354-8f24ef5d16b6" />
-<img width="1302" height="486" alt="Screenshot 2025-08-24 024440" src="https://github.com/user-attachments/assets/fc673815-7eda-469e-a3be-37f0085336af" />
 
+# AI Email Autoresponder
 
-🤖 AI-Powered Smart Email Responder
+![n8n](https://img.shields.io/badge/n8n-Workflow%20Automation-EA4B71)
+![Google Gemini](https://img.shields.io/badge/Google-Gemini-4285F4)
+![JavaScript](https://img.shields.io/badge/JavaScript-ES6-F7DF1E)
+![Gmail](https://img.shields.io/badge/Gmail-API-EA4335)
+![Google Drive](https://img.shields.io/badge/Google-Drive-34A853)
 
-An intelligent n8n workflow that automates customer support by analyzing incoming emails, finding answers in a predefined PDF knowledge base (like an FAQ or policy guide), and automatically sending precise responses. If the AI can't find an answer, it seamlessly escalates the issue to a human agent.
+## Project Overview
 
+An AI-powered email automation system built with n8n, Google Gemini, Gmail, Google Drive, and JavaScript.
 
+The workflow automatically processes incoming emails, retrieves a PDF knowledge base from Google Drive, extracts its content, and uses an AI language model to generate contextual email responses.
 
-https://github.com/user-attachments/assets/f5c1f811-8c7c-45f2-a354-8f24ef5d16b6
+The project demonstrates the integration of large language models, document processing, cloud services, and automated communication within a unified workflow.
 
-✨ Features
-Feature	Description
-📧 Email Trigger	Automatically starts when a new email arrives in a configured inbox (Gmail, IMAP, etc.).
-🧠 AI-Powered Analysis	Uses OpenAI's GPT model to understand the intent and key questions within an incoming email.
-🔍 Semantic PDF Search	Intelligently queries your uploaded PDF document to find the most relevant information.
-⚡ Automated Responses	Drafts and sends a clear, helpful email reply instantly if the answer is found.
-🛎️ Human Escalation	Notifies your team via Slack, Email, or SMS when a query requires manual intervention.
-⏱️ 24/7 Efficiency	Dramatically reduces response times for common inquiries, freeing up your team for complex issues.
-🛠️ How It Works
-The workflow follows a simple but powerful logical sequence:
+## Key Features
 
-Trigger: A new email arrives in the monitored inbox.
+- Automated incoming email detection using Gmail.
+- PDF knowledge base retrieval from Google Drive.
+- PDF text extraction and processing.
+- JavaScript-based data preparation.
+- Contextual response generation using Google Gemini.
+- Automated replies to incoming email messages.
+- Configurable knowledge base and AI prompts.
+- Self-hosted or cloud-based n8n deployment.
 
-Question Extraction: The AI model (OpenAI) analyzes the email and extracts the core question.
+## System Architecture
 
-Knowledge Query: This question is used to search the content of the provided PDF file.
+```mermaid
+flowchart TD
+    A[Gmail Trigger] --> B[Google Drive - Download PDF]
+    B --> C[Extract PDF Text]
+    C --> D[JavaScript Processing]
+    D --> E[Google Gemini]
+    E --> F[Gmail - Reply to Email]
+```
 
-Decision:
+## Project Demonstration
 
-✅ Answer Found: The AI drafts a polite and comprehensive reply and sends it to the customer.
+### 1. Workflow Architecture
 
-❌ Answer Not Found: The workflow creates a notification ticket and alerts a human agent on the designated channel.
+The workflow connects email monitoring, document retrieval, PDF processing, AI response generation, and automated email delivery.
 
-🚀 Getting Started
-Prerequisites
-Before you can run this workflow, ensure you have the following:
+<img width="880" alt="n8n Workflow Architecture" src="https://github.com/user-attachments/assets/f5c1f811-8c7c-45f2-a354-8f24ef5d16b6" />
 
-An n8n instance (self-hosted or n8n.cloud)
+### 2. Email Automation Demonstration
 
-Access to an AI/Language Model service (e.g., OpenAI)
+The following screenshot illustrates the project's email automation demonstration.
 
-Credentials for an Email Account (Gmail, Outlook, or any IMAP/POP3 service)
+<img width="1302" alt="Email Automation Demonstration" src="https://github.com/user-attachments/assets/fc673815-7eda-469e-a3be-37f0085336af" />
 
-Your PDF Knowledge Base (e.g., product-handbook.pdf)
+## Technical Stack
 
-Installation & Setup
-Import the Workflow:
+| Technology | Purpose |
+|---|---|
+| n8n | Workflow orchestration |
+| Google Gemini | AI response generation |
+| Gmail API | Email monitoring and replies |
+| Google Drive API | Knowledge base retrieval |
+| JavaScript | Data preparation and processing |
+| PDF Processing | Knowledge base text extraction |
+| OAuth 2.0 | Google service authentication |
 
-Download the workflow.json file from this repository.
+## Workflow Logic
 
-In your n8n editor, click the menu icon and select "Import from File". Upload the JSON file.
+1. Detect an incoming email using the Gmail Trigger.
+2. Download the configured PDF knowledge base from Google Drive.
+3. Extract the textual content of the PDF document.
+4. Process the extracted information using JavaScript.
+5. Generate a contextual response using Google Gemini.
+6. Send the generated reply through Gmail.
 
-Configure Credentials:
+## Repository Structure
 
-Email Account: Set up your email credentials in n8n's core credentials. The workflow will use these to fetch emails and send replies.
+    ai-email-autoresponder/
+    ├── workflows/
+    │   └── email-autoresponder.json
+    ├── assets/
+    │   └── workflow.png
+    ├── .gitignore
+    └── README.md
 
-OpenAI API: Add your OpenAI API key as a new credential.
+## Installation and Configuration
 
-Customize the Nodes:
+### Prerequisites
 
-PDF Node: Double-click the "Read PDF" node and upload your knowledge base PDF file.
+- An n8n instance.
+- A Google account with Gmail and Google Drive access.
+- Google Gemini API credentials.
+- A PDF knowledge base stored in Google Drive.
+- Configured Google service credentials.
 
-AI Prompt: Review the prompt in the "Extract Question" and "Draft Response" nodes. Tweak them to better match your company's tone of voice.
+### Setup
 
-Fallback Notification: Configure the "Notify Team" node to send alerts to your preferred channel (e.g., Slack, Microsoft Teams, Telegram).
+1. Download the workflow JSON from the workflows directory.
+2. Import the JSON file into n8n.
+3. Configure Gmail credentials.
+4. Configure Google Drive credentials.
+5. Configure Google Gemini credentials.
+6. Select the PDF knowledge base in the Google Drive node.
+7. Review and customize the AI prompt.
+8. Test the workflow using a controlled email account.
+9. Activate the workflow after validating its responses.
 
-Activate the Workflow: Turn on the workflow toggle. It is now live and will process new emails.
+## Potential Applications
 
-📋 Example
-Incoming Email from Customer:
+- Customer support automation.
+- University admissions inquiries.
+- Frequently asked questions.
+- Product and service information.
+- Internal organizational knowledge assistance.
+- Business email automation.
 
-"Hi, what is your return policy for opened software?"
+## Future Improvements
 
-Automated AI Response:
+- Human escalation for unanswered inquiries.
+- Confidence-based response validation.
+- Multiple-document knowledge bases.
+- Vector database integration and semantic retrieval.
+- Email classification and priority routing.
+- Duplicate response prevention.
+- Human approval before sending sensitive replies.
+- Monitoring and error-handling workflows.
 
-"Hello [Customer Name],
+## Security Considerations
 
-Thank you for your inquiry. According to our policy guide, we offer a 30-day return policy for unopened software products. Unfortunately, we are unable to process returns for software licenses that have been opened or activated.
+- Store API keys and credentials securely within n8n.
+- Never commit authentication tokens or private documents.
+- Restrict access to connected Google services.
+- Treat incoming emails as untrusted input.
+- Validate AI-generated responses before production deployment.
 
-Please let me know if you have any other questions!
+## Project Status
 
-Best,
-The [Your Company] Team"
+Functional automation prototype demonstrating AI-assisted email responses using a PDF knowledge base.
 
-🔧 Customization & Best Practices
-Tone and Brand Voice: Modify the prompts in the AI nodes to ensure the automated responses match your company's communication style.
+## Author
 
-Multiple PDFs: For larger knowledge bases, you can extend the workflow to search through multiple documents or even connect to a vector database for more advanced retrieval.
+**Yaser Raslan**
 
-Priority Escalation: Add logic to analyze the customer's sentiment or question type and route high-priority issues to specific team members.
+Mechatronics Engineer | AI Automation | Workflow Development
 
-Testing: Before going fully automated, test the workflow by sending emails from a personal account to see the responses it generates.
-
+- GitHub: https://github.com/yasoking
+- LinkedIn: https://www.linkedin.com/in/yaso-raslan-b913b6255/
